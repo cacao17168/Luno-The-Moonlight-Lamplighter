@@ -29,5 +29,6 @@ void platform_free_texture(texture_t *t);
 
 font_t *platform_load_ttf(char *filename);
 void platform_free_ttf(font_t *f);
+texture_t *platform_render_blended(renderer_t *r, font_t *f, const char *text, color_t *col);
 
 #endif
