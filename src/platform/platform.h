@@ -26,6 +26,7 @@ int platform_renderer_end(renderer_t *r);
 
 texture_t* platform_load_texture(renderer_t *r, const char *path);
 void platform_free_texture(texture_t *t);
+int platform_draw_texture(renderer_t *r, texture_t *t, int x, int y, int w, int h);
 
 font_t *platform_load_ttf(char *filename);
 void platform_free_ttf(font_t *f);

@@ -135,6 +135,17 @@ void platform_free_texture(texture_t *t) {
     free(t);
 }
 
+int platform_draw_texture(renderer_t *r, texture_t *t, int x, int y, int w, int h) {
+    if(!t) return 1;
+    if(!t->texture) return 2;
+
+    SDL_Rect src = {.x = x, .y = y, .w = w, .h = h};
+    int status = SDL_RenderCopy(r->sdl, t->texture, &src, NULL);
+    if(status < 0) return 3;
+
+    return 0;
+}
+
 font_t *platform_load_ttf(char *filename) {
     if(!filename) return NULL;
     TTF_Font* ttf_font = TTF_OpenFont(filename, 8);
