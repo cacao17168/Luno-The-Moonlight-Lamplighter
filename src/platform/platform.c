@@ -175,3 +175,9 @@ texture_t *platform_render_blended(renderer_t *r, font_t *f, const char *text, c
     out->path = NULL;
     return out;
 }
+
+const char *platform_get_ttf_path(font_t *f) {
+    if(!f) return NULL;
+
+    return f->ttf_file;
+}

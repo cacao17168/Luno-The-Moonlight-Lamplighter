@@ -31,5 +31,6 @@ int platform_draw_texture(renderer_t *r, texture_t *t, int x, int y, int w, int 
 font_t *platform_load_ttf(char *filename);
 void platform_free_ttf(font_t *f);
 texture_t *platform_render_blended(renderer_t *r, font_t *f, const char *text, color_t *col);
+const char *platform_get_ttf_path(font_t *f);
 
 #endif
