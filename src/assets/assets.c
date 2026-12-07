@@ -198,3 +198,30 @@ font_t* assets_get_font(const char *path) {
     }
     return f;
 }
+
+int assets_unload_font(const char *path) {
+    if(!path) return 1;
+
+    unsigned long hash = hash_djb2(path);
+    size_t idx = hash % assets_table.size;
+
+    assets_node_t *cur = assets_table.buckets[idx];
+    assets_node_t *prev = NULL;
+    while(cur != NULL) {
+        if(strcmp(cur->key, path) == 0) {
+            if(prev == NULL) {
+                assets_table.buckets[idx] = cur->next;
+            } else {
+                prev->next = cur->next;
+            }
+            platform_free_ttf(cur->f);
+            free(cur->key);
+            free(cur);
+            assets_table.count--;
+            return 0;
+        }
+        prev = cur;
+        cur = cur->next;
+    }
+    return 2;
+}
