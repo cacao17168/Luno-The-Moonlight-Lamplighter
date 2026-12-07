@@ -2,12 +2,22 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../platform/platform.h"
 
 #define INITIAL_BUCKETS 256
 
+typedef enum {
+    ASSET_TEXTURE,
+    ASSET_FONT
+} assets_type_t;
+
 typedef struct assets_node_t {
     char *key;
-    texture_t *texture;
+    assets_type_t type;
+    union {
+        texture_t *texture;
+        font_t *f;
+    };
     struct assets_node_t *next;
 } assets_node_t;
 
@@ -39,7 +49,11 @@ void assets_shutdown(void) {
         assets_node_t *node = assets_table.buckets[i];
         while(node != NULL) {
             assets_node_t *next = node->next;
-            platform_free_texture(node->texture);
+            if(node->type == ASSET_TEXTURE) {
+                platform_free_texture(node->texture);
+            } else {
+                platform_free_ttf(node->f);
+            }
             free(node->key);
             free(node);
             node = next;
@@ -69,6 +83,7 @@ static void assets_put(const char *key, texture_t *t) {
     assets_node_t *new_node = malloc(sizeof(assets_node_t));
     new_node->texture = t;
     new_node->key = strdup(key);
+    new_node->type = ASSET_TEXTURE;
 
     new_node->next = assets_table.buckets[idx];
     assets_table.buckets[idx] = new_node;
@@ -135,4 +150,51 @@ int assets_unload_texture(const char *path) {
         cur = cur->next;
     }
     return 2;
+}
+
+static void assets_put_font(font_t* f) {
+    if(!f) return;
+
+    const char* f_path = platform_get_ttf_path(f);
+    unsigned long hash = hash_djb2(f_path);
+    size_t idx = hash % assets_table.size;
+
+    assets_node_t *cur = assets_table.buckets[idx];
+    while(cur != NULL) {
+        if(strcmp(cur->key, f_path) == 0) {
+            cur->f = f;
+            return;
+        }
+        cur = cur->next;
+    }
+
+    assets_node_t* new_node = malloc(sizeof(assets_node_t));
+    new_node->f = f;
+    new_node->key = strdup(f_path);
+    new_node->type = ASSET_FONT;
+
+    new_node->next = assets_table.buckets[idx];
+    assets_table.buckets[idx] = new_node;
+    assets_table.count++;
+}
+
+font_t* assets_get_font(const char *path) {
+    if(!path) return NULL;
+
+    unsigned long hash = hash_djb2(path);
+    size_t idx = hash % assets_table.size;
+
+    assets_node_t *cur = assets_table.buckets[idx];
+    while(cur != NULL) {
+        if(strcmp(cur->key, path) == 0) {
+            return cur->f;
+        }
+        cur = cur->next;
+    }
+
+    font_t *f = platform_load_ttf(path);
+    if(f) {
+        assets_put_font(f);
+    }
+    return f;
 }
