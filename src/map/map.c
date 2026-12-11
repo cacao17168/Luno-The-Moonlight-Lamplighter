@@ -58,3 +58,19 @@ tile_type map_get_tile(const map_t *map, int grid_x, int grid_y) {
 
     return map->tiles[grid_y * map->width + grid_x];
 }
+
+int map_grid_to_world_x(map_t *m, int gx) {
+    return gx * m->tile_size;
+}
+
+int map_grid_to_world_y(map_t *m, int gy) {
+    return gy * m->tile_size;
+}
+
+int map_world_to_grid_x(map_t *m, int wx) {
+    return (int)floorf((float)wx / m->tile_size);
+}
+
+int map_world_to_grid_y(map_t *m, int wy) {
+    return (int)floorf((float)wy / m->tile_size);
+}
