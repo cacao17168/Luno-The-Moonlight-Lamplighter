@@ -207,7 +207,7 @@ static void enemy_update(entity_t *self, world_t *w, float dt) {
     }
     if(self->fire_cooldown > 0.0f) {
         self->fire_cooldown -= dt;
-        if(self->fire_cooldown < 0.0f) self->touch_cooldown = 0.0f;
+        if(self->fire_cooldown < 0.0f) self->fire_cooldown = 0.0f;
     }
 
     self->vx = (float)self->facing * ENEMY_SPEED;
