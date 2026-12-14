@@ -119,6 +119,15 @@ int app_poll_quit(app_t *app) {
     return 0;
 }
 
+renderer_t *app_renderer(app_t *a) {
+    return a ? &a->renderer : NULL;
+}
+
+color_t platform_color(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
+    color_t c = {r, g, b, a};
+    return c;
+}
+
 float time_tick(game_time_t *time) {
     if(!time) return -1;
 

@@ -21,6 +21,7 @@ int app_init(app_t *app, const char *title, int w, int h, int log_w, int log_h);
 void app_destroy(app_t *app);
 int app_shutdown(app_t *app);
 int app_poll_quit(app_t *app);
+renderer_t *app_renderer(app_t *a);
 
 float time_tick(game_time_t *time);
 
@@ -35,6 +36,7 @@ font_t *platform_load_ttf(char *filename);
 void platform_free_ttf(font_t *f);
 texture_t *platform_render_blended(renderer_t *r, font_t *f, const char *text, color_t *col);
 const char *platform_get_ttf_path(font_t *f);
+color_t platform_color(uint8_t r, uint8_t g, uint8_t b, uint8_t a);
 
 config_doc_t *config_load_file(const char *filename);
 void config_free(config_doc_t *doc);
