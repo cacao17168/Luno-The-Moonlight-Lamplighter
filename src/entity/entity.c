@@ -119,8 +119,9 @@ static void player_update(entity_t *self, world_t *w, float dt) {
     int jump = in[KEY_SPACE];
     int shoot = in[KEY_MOUSE_LMB];
 
-    self->facing = (right - left) > 0 ? 1 : -1;
-    if(self->facing != 0) {
+    int dir = right - left;
+    if(dir != 0) self->facing = dir;
+    if(dir != 0) {
         self->vx += self->facing * PLAYER_ACCEL * dt;
         if(self->vx > PLAYER_MAX_SPEED) self->vx = PLAYER_MAX_SPEED;
         if(self->vx < -PLAYER_MAX_SPEED) self->vx = -PLAYER_MAX_SPEED;
