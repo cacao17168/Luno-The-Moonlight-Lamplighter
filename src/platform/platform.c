@@ -146,8 +146,8 @@ int platform_draw_texture(renderer_t *r, texture_t *t, int x, int y, int w, int 
     if(!t) return 1;
     if(!t->texture) return 2;
 
-    SDL_Rect src = {.x = x, .y = y, .w = w, .h = h};
-    int status = SDL_RenderCopy(r->sdl, t->texture, &src, NULL);
+    SDL_Rect dst = {.x = x, .y = y, .w = w, .h = h};
+    int status = SDL_RenderCopy(r->sdl, t->texture, NULL, &dst);
     if(status < 0) return 3;
 
     return 0;
