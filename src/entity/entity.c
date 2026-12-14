@@ -402,7 +402,7 @@ void world_update(world_t *w, kb_key_t *in, float dt) {
     w->input = in;
     for(int i = 0; i < w->count; i++) {
         entity_t *e = &w->entities[i];
-        if(!e->alive) return;
+        if(!e->alive) continue;
         if(e->update) e->update(e, w, dt);
     }
 
