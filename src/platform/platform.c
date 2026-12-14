@@ -182,10 +182,12 @@ texture_t *platform_render_blended(renderer_t *r, font_t *f, const char *text, c
     SDL_Surface *s = TTF_RenderUTF8_Blended(f->font, text, *(SDL_Color *)col);
     if(!s) return NULL;
     SDL_Texture *t = SDL_CreateTextureFromSurface(r->sdl, s);
+    SDL_FreeSurface(s);
     if(!t) return NULL;
     texture_t *out = malloc(sizeof(texture_t));
+    if(!out) return NULL;
     out->texture = t;
-    out->surf = s;
+    out->surf = NULL;
     out->path = NULL;
     return out;
 }
