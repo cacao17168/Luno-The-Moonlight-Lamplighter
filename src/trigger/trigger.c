@@ -1,4 +1,5 @@
 #include "trigger.h"
+#include <stdlib.h>
 #include <string.h>
 
 static int entity_matches(const trigger_t *t, const entity_t *e) {
@@ -50,9 +51,13 @@ void trigger_remove(trigger_system_t *ts, trigger_t *t) {
     trigger_t *start = &ts->triggers[0];
     trigger_t *end = &ts->triggers[ts->count];
 
-    if(t < start || t > end) return;
+    if(t < start || t >= end) return;
 
-    ptrdiff_t idx = t - start;
+    free((void *)t->name);
+
+    ptrdiff_t idx = t - ts->triggers;
+    if(idx < 0 || (size_t)idx >= ts->count) return;
+
     for(size_t i = (size_t)idx; i < ts->count - 1; i++) {
         ts->triggers[i] = ts->triggers[i + 1];
     }
