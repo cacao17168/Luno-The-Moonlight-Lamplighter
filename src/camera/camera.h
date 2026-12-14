@@ -8,6 +8,7 @@ typedef struct {
     int height;
 } camera_t;
 
+int camera_init(camera_t *cam, int width, int height);
 int camera_update(camera_t *camera, float x, float y, int map_width, int map_height);
 
 #endif
