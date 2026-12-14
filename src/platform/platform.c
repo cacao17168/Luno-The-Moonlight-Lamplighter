@@ -91,6 +91,11 @@ int app_init(app_t *app, const char *title, int w, int h, int log_w, int log_h) 
     app->renderer.logic_w = log_w;
     app->renderer.logic_h = log_h;
     app->renderer.sdl = SDL_CreateRenderer(app->renderer.window_link, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+
+    app->time.prev_ticks = SDL_GetPerformanceCounter();
+    app->time.cur_ticks = app->time.prev_ticks;
+    app->time.freq = SDL_GetPerformanceFrequency();
+
     SDL_RenderSetLogicalSize(app->renderer.sdl, log_w, log_h);
     return 0;
 }
@@ -133,7 +138,6 @@ float time_tick(game_time_t *time) {
 
     time->prev_ticks = time->cur_ticks;
     time->cur_ticks = SDL_GetPerformanceCounter();
-    time->freq = SDL_GetPerformanceFrequency();
 
     time->total_pass += (double)(time->cur_ticks - time->prev_ticks) / time->freq;
     return (float)(time->cur_ticks - time->prev_ticks) / time->freq;
