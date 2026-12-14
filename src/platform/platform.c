@@ -63,6 +63,18 @@ typedef struct texture_s {
     SDL_Texture *texture;
 } texture_t;
 
+app_t *app_create(const char *title, int w, int h, int log_w, int log_h) {
+    if(!title) return NULL;
+
+    app_t *a = calloc(1, sizeof(app_t));
+    if(!a) return NULL;
+    if(app_init(a, title, w, h, log_w, log_h) != 0) {
+        free(a);
+        return NULL;
+    }
+    return a;
+}
+
 int app_init(app_t *app, const char *title, int w, int h, int log_w, int log_h) {
     if(!app || !title) return 1;
 
@@ -92,6 +104,13 @@ int app_shutdown(app_t *app) {
     IMG_Quit();
     TTF_Quit();
     return 0;
+}
+
+void app_destroy(app_t *app) {
+    if(app) {
+        app_shutdown(app);
+        free(app);
+    }
 }
 
 int app_poll_quit(app_t *app) {

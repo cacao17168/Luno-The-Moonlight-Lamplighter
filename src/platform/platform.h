@@ -16,7 +16,9 @@ typedef struct texture_s texture_t;
 typedef struct config_doc_s config_doc_t;
 typedef struct config_node_s config_node_t;
 
+app_t *app_create(const char *title, int w, int h, int log_w, int log_h);
 int app_init(app_t *app, const char *title, int w, int h, int log_w, int log_h);
+void app_destroy(app_t *app);
 int app_shutdown(app_t *app);
 int app_poll_quit(app_t *app);
 
