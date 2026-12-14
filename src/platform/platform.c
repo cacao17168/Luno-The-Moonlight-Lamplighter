@@ -127,18 +127,25 @@ int platform_renderer_end(renderer_t *r) {
 
 texture_t* platform_load_texture(renderer_t *r, const char *path) {
     if(!r || !path) return NULL;
+    SDL_Surface *surf = IMG_Load(path);
+    if(!surf) return NULL;
+    SDL_Texture *tex = SDL_CreateTextureFromSurface(r->sdl, surf);
+    SDL_FreeSurface(surf);
+    if(!tex) return NULL;
     texture_t *t = malloc(sizeof(texture_t));
-    t->path = path;
-    t->surf = IMG_Load(t->path);
-    t->texture = SDL_CreateTextureFromSurface(r->sdl, t->surf);
+    if(!t) {
+        SDL_DestroyTexture(tex);
+        return NULL;
+    }
+    t->path = strdup(path);
+    t->surf = NULL;
+    t->texture = tex;
     return t;
 }
 
 void platform_free_texture(texture_t *t) {
     if(!t) return;
-
-    SDL_FreeSurface(t->surf);
-    SDL_DestroyTexture(t->texture);
+    if(t->texture) SDL_DestroyTexture(t->texture);
     free(t);
 }
 
