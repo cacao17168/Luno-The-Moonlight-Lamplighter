@@ -143,6 +143,10 @@ float time_tick(game_time_t *time) {
     return (float)(time->cur_ticks - time->prev_ticks) / time->freq;
 }
 
+game_time_t *app_game_time(app_t *a) {
+    return a ? &a->time : NULL;
+}
+
 int platform_renderer_begin(renderer_t *r) {
     if(!r) return 1;
 

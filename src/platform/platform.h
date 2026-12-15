@@ -23,6 +23,7 @@ int app_shutdown(app_t *app);
 int app_poll_quit(app_t *app);
 renderer_t *app_renderer(app_t *a);
 
+game_time_t *app_game_time(app_t *a);
 float time_tick(game_time_t *time);
 
 int platform_renderer_begin(renderer_t *r);
