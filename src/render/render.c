@@ -20,7 +20,7 @@ void render_end() {
 }
 
 int render_map(const map_t *m, const char *bg, const camera_t *cam) {
-    if(!m || !cam) return 1;
+    if(!m || !cam || !local_r) return 1;
 
     rect_t src = {
         cam->x,
