@@ -66,7 +66,7 @@ void assets_shutdown(void) {
 }
 
 void assets_put(const char *key, texture_t *t) {
-    if(!key || !t) return;
+    if(!key) return;
 
     unsigned long hash = hash_djb2(key);
     size_t idx = hash % assets_table.size;
