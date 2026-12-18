@@ -85,6 +85,8 @@ int app_init(app_t *app, const char *title, int w, int h, int log_w, int log_h) 
     if(IMG_Init(IMG_INIT_PNG) <= 0) return 3;
     if(TTF_Init() < 0) return 4;
 
+    app->running = 1;
+
     app->window.height = h;
     app->window.width = w;
     app->window.title = title;
@@ -123,7 +125,10 @@ void app_destroy(app_t *app) {
 
 int app_poll_quit(app_t *app) {
     SDL_Event e;
-    if(SDL_PeepEvents(&e, 1, SDL_GETEVENT, SDL_QUIT, SDL_QUIT) > 0) return 1;
+    if(SDL_PeepEvents(&e, 1, SDL_GETEVENT, SDL_QUIT, SDL_QUIT) > 0) {
+        app->running = 0;
+        return 1;
+    }
     return 0;
 }
 
