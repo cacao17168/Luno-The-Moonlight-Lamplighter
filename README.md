@@ -1,6 +1,6 @@
 # Main
 This is the source code of my game "Luno: The Moonlight Lamplighter"
-## Installation
+## Build
 ### Dependencies
 Using your package manager install:
 
@@ -12,10 +12,12 @@ Using your package manager install:
 
 ### Copy repository
 
-```bash
+```sh
 git clone https://github.com/cacao17168/Luno-The-Moonlight-Lamplighter.git
 ```
 
-### Compilation
+### Build using Make
 
-Currently project can't be assembled.
+```sh
+make
+```
