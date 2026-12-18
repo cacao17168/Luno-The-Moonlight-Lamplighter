@@ -3,6 +3,8 @@
 int camera_init(camera_t *cam, int width, int height) {
     if(!cam) return 1;
 
+    cam->x = 0;
+    cam->y = 0;
     cam->width = width;
     cam->height = height;
     return 0;
