@@ -1,6 +1,8 @@
 #include "platform.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_events.h>
+#include <SDL2/SDL_keyboard.h>
+#include <SDL2/SDL_mouse.h>
 #include <SDL2/SDL_pixels.h>
 #include <SDL2/SDL_render.h>
 #include <SDL2/SDL_surface.h>
@@ -288,4 +290,27 @@ size_t config_array_size(config_node_t *arr) {
 config_node_t *config_array_get(config_node_t *arr, size_t idx) {
     if(!yyjson_is_arr((yyjson_val *)arr)) return NULL;
     return (config_node_t *)yyjson_arr_get((yyjson_val *)arr, idx);
+}
+
+void platform_pump_events() {
+    SDL_PumpEvents();
+}
+
+kb_key_t *platform_keyboard_state(int *nk) {
+    static kb_key_t keys[KEY_COUNT] = {0};
+
+    const Uint8 *sdl_state = SDL_GetKeyboardState(nk);
+
+    keys[KEY_W] = sdl_state[SDL_SCANCODE_W];
+    keys[KEY_A] = sdl_state[SDL_SCANCODE_A];
+    keys[KEY_S] = sdl_state[SDL_SCANCODE_S];
+    keys[KEY_D] = sdl_state[SDL_SCANCODE_D];
+    keys[KEY_SPACE] = sdl_state[SDL_SCANCODE_SPACE];
+    keys[KEY_F11] = sdl_state[SDL_SCANCODE_F11];
+    keys[KEY_ESC] = sdl_state[SDL_SCANCODE_ESCAPE];
+
+    Uint32 mouse = SDL_GetMouseState(NULL, NULL);
+    keys[KEY_MOUSE_LMB] = (mouse & SDL_BUTTON_LMASK) != 0;
+
+    return keys;
 }

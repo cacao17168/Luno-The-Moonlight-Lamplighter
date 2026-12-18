@@ -16,6 +16,18 @@ typedef struct texture_s texture_t;
 typedef struct config_doc_s config_doc_t;
 typedef struct config_node_s config_node_t;
 
+typedef enum {
+    KEY_W,
+    KEY_A,
+    KEY_S,
+    KEY_D,
+    KEY_SPACE,
+    KEY_F11,
+    KEY_ESC,
+    KEY_MOUSE_LMB,
+    KEY_COUNT
+} kb_key_t;
+
 app_t *app_create(const char *title, int w, int h, int log_w, int log_h);
 int app_init(app_t *app, const char *title, int w, int h, int log_w, int log_h);
 void app_destroy(app_t *app);
@@ -49,5 +61,8 @@ double config_get_float(config_node_t *obj, const char *key, double def_val);
 bool config_get_bool(config_node_t *obj, const char *key, bool def_val);
 size_t config_array_size(config_node_t *arr);
 config_node_t *config_array_get(config_node_t *arr, size_t idx);
+
+void platform_pump_events();
+kb_key_t *platform_keyboard_state(int *nk);
 
 #endif
