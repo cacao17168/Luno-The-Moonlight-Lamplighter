@@ -65,7 +65,7 @@ void assets_shutdown(void) {
     assets_table.count = 0;
 }
 
-static void assets_put(const char *key, texture_t *t) {
+void assets_put(const char *key, texture_t *t) {
     if(!key || !t) return;
 
     unsigned long hash = hash_djb2(key);
@@ -104,11 +104,7 @@ texture_t* assets_get_texture(renderer_t *r, const char *path) {
         current = current->next;
     }
 
-    texture_t *t = platform_load_texture(r, path);
-    if(t) {
-        assets_put(path, t);
-    }
-    return t;
+    return NULL;
 }
 
 int assets_has_texture(const char *path) {
@@ -152,7 +148,7 @@ int assets_unload_texture(const char *path) {
     return 2;
 }
 
-static void assets_put_font(font_t* f) {
+void assets_put_font(font_t* f) {
     if(!f) return;
 
     const char* f_path = platform_get_ttf_path(f);
@@ -192,11 +188,7 @@ font_t* assets_get_font(const char *path) {
         cur = cur->next;
     }
 
-    font_t *f = platform_load_ttf(path);
-    if(f) {
-        assets_put_font(f);
-    }
-    return f;
+    return NULL;
 }
 
 int assets_unload_font(const char *path) {

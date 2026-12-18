@@ -14,11 +14,15 @@ typedef struct {
 
 void assets_init(void);
 
+void assets_put(const char *key, texture_t *t);
+
 texture_t* assets_get_texture(renderer_t *r, const char *path);
 
 int assets_has_texture(const char *path);
 
 int assets_unload_texture(const char *path);
+
+void assets_put_font(font_t* f);
 
 font_t* assets_get_font(const char *path);
 
