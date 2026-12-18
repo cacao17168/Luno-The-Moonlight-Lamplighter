@@ -4,6 +4,7 @@
 #include <SDL2/SDL_keyboard.h>
 #include <SDL2/SDL_mouse.h>
 #include <SDL2/SDL_pixels.h>
+#include <SDL2/SDL_rect.h>
 #include <SDL2/SDL_render.h>
 #include <SDL2/SDL_surface.h>
 #include <SDL2/SDL_timer.h>
@@ -191,12 +192,11 @@ void platform_free_texture(texture_t *t) {
     free(t);
 }
 
-int platform_draw_texture(renderer_t *r, texture_t *t, int x, int y, int w, int h) {
+int platform_draw_texture(renderer_t *r, texture_t *t, rect_t *src, rect_t *dst) {
     if(!t) return 1;
     if(!t->texture) return 2;
 
-    SDL_Rect dst = {.x = x, .y = y, .w = w, .h = h};
-    int status = SDL_RenderCopy(r->sdl, t->texture, NULL, &dst);
+    int status = SDL_RenderCopy(r->sdl, t->texture, (SDL_Rect *)src, (SDL_Rect *)dst);
     if(status < 0) return 3;
 
     return 0;

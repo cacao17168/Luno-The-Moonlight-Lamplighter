@@ -16,6 +16,13 @@ typedef struct texture_s texture_t;
 typedef struct config_doc_s config_doc_t;
 typedef struct config_node_s config_node_t;
 
+typedef struct {
+    int x;
+    int y;
+    int w;
+    int h;
+} rect_t;
+
 typedef enum {
     KEY_W,
     KEY_A,
@@ -44,7 +51,7 @@ int platform_renderer_end(renderer_t *r);
 
 texture_t* platform_load_texture(renderer_t *r, const char *path);
 void platform_free_texture(texture_t *t);
-int platform_draw_texture(renderer_t *r, texture_t *t, int x, int y, int w, int h);
+int platform_draw_texture(renderer_t *r, texture_t *t, rect_t *src, rect_t *dst);
 
 font_t *platform_load_ttf(char *filename);
 void platform_free_ttf(font_t *f);
