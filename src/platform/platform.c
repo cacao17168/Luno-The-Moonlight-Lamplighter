@@ -194,6 +194,7 @@ texture_t* platform_load_texture(renderer_t *r, const char *path) {
 void platform_free_texture(texture_t *t) {
     if(!t) return;
     if(t->texture) SDL_DestroyTexture(t->texture);
+    free(t->path);
     free(t);
 }
 
