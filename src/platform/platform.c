@@ -309,7 +309,11 @@ void platform_pump_events() {
 kb_key_t *platform_keyboard_state(int *nk) {
     static kb_key_t keys[KEY_COUNT] = {0};
 
-    const Uint8 *sdl_state = SDL_GetKeyboardState(nk);
+    const Uint8 *sdl_state = SDL_GetKeyboardState(NULL);
+    if(!sdl_state) {
+        if(nk) *nk = 0;
+        return keys;
+    }
 
     keys[KEY_W] = sdl_state[SDL_SCANCODE_W];
     keys[KEY_A] = sdl_state[SDL_SCANCODE_A];
@@ -321,6 +325,10 @@ kb_key_t *platform_keyboard_state(int *nk) {
 
     Uint32 mouse = SDL_GetMouseState(NULL, NULL);
     keys[KEY_MOUSE_LMB] = (mouse & SDL_BUTTON_LMASK) != 0;
+
+    if(nk) {
+        *nk = KEY_COUNT;
+    }
 
     return keys;
 }
