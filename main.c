@@ -15,7 +15,7 @@ int main(void) {
 
     map_t map;
 
-    kb_key_t keyboard;
+    kb_key_t keyboard[KEY_COUNT];
     render_init(app_renderer(app));
 
     char *bg = "assets/stages/01_extinguished_trails.png";
@@ -26,7 +26,7 @@ int main(void) {
         platform_pump_events();
         app_poll_quit(app);
         time_tick(app_game_time(app));
-        get_keys(&keyboard);
+        get_keys(keyboard);
         render_begin();
         render_map(&map, bg, &camera);
         render_end();
