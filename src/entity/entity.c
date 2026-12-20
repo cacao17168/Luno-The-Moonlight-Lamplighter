@@ -77,7 +77,10 @@ static void resolve_y(entity_t *e, map_t *m, float prev_bottom) {
             tile_type t = map_get_tile(m, gx, gy);
             int solid = (t == TILE_SOLID);
             int platform = (t == TILE_PLATFORM);
-            if(!solid && !platform) continue;
+            if(!solid && !platform) {
+                e->on_ground = 0;
+                continue;
+            }
 
             if(e->vy > 0.0f) {
                 if(platform) {
