@@ -260,7 +260,7 @@ static void enemy_on_touch(entity_t *self, entity_t *other, world_t *w) {
 
     if(self->touch_cooldown > 0.0f) return;
 
-    if(other->damage > 0) {
+    if(other->damage > 0 && other->type == ENTITY_PROJECTILE) {
         self->health -= other->damage;
         self->touch_cooldown = ENEMY_TOUCH_CD;
     }
