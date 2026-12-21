@@ -283,7 +283,6 @@ static void projectile_update(entity_t *self, world_t *w, float dt) {
 
     self->facing = (self->vx >= 0.0f) ? 1 : -1;
 
-    self->vx = (float)self->facing * PROJECTILE_SPEED;
     self->x += self->vx * dt;
 
     self->y += self->vy * dt;
