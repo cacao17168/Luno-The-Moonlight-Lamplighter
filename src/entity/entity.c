@@ -371,6 +371,7 @@ entity_t *spawn_enemy(world_t *w, float x, float y, int width, int height) {
     e->w = width;
     e->h = height;
     e->health = 8;
+    e->damage = 2;
     e->team = 1;
     e->facing = -1;
     e->update = enemy_update;
