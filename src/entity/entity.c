@@ -391,6 +391,8 @@ entity_t *spawn_projectile(world_t *w, float x, float y, float vx, float vy, int
     e->alive = 1;
     e->x = x;
     e->y = y;
+    e->w = 4;
+    e->h = 4;
     e->vx = vx;
     e->vy = vy;
     e->damage = damage;
