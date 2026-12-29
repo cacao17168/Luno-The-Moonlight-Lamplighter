@@ -4,6 +4,7 @@
 #include <string.h>
 #include "../platform/platform.h"
 #include "../utils/string.h"
+#include "../utils/memory.h"
 
 #define INITIAL_BUCKETS 256
 
@@ -81,7 +82,7 @@ void assets_put(const char *key, texture_t *t) {
         current = current->next;
     }
 
-    assets_node_t *new_node = malloc(sizeof(assets_node_t));
+    assets_node_t *new_node = xmalloc(sizeof(assets_node_t));
     new_node->texture = t;
     new_node->key = xstrdup(key);
     new_node->type = ASSET_TEXTURE;
@@ -165,7 +166,7 @@ void assets_put_font(font_t* f) {
         cur = cur->next;
     }
 
-    assets_node_t* new_node = malloc(sizeof(assets_node_t));
+    assets_node_t* new_node = xmalloc(sizeof(assets_node_t));
     new_node->f = f;
     new_node->key = xstrdup(f_path);
     new_node->type = ASSET_FONT;
