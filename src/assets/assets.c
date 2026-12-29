@@ -43,7 +43,7 @@ static unsigned long hash_djb2(const char *str) {
 void assets_init(void) {
     assets_table.size = INITIAL_BUCKETS;
     assets_table.count = 0;
-    assets_table.buckets = calloc(assets_table.size, sizeof(assets_node_t *));
+    assets_table.buckets = xcalloc(assets_table.size, sizeof(assets_node_t *));
 }
 
 void assets_shutdown(void) {
