@@ -78,7 +78,7 @@ app_t *app_create(const char *title, int w, int h, int log_w, int log_h) {
         exit(EXIT_FAILURE);
     };
 
-    app_t *a = calloc(1, sizeof(app_t));
+    app_t *a = xcalloc(1, sizeof(app_t));
     if(!a) {
         LOG_FATAL(LOG_CAT_CORE, "Failed to allocate app memory");
         abort();
