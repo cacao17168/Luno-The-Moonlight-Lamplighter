@@ -1,5 +1,6 @@
 #include "map.h"
 #include <stdlib.h>
+#include "../utils/memory.h"
 #include <stdio.h>
 #include <math.h>
 
@@ -12,12 +13,12 @@ map_t* map_load(const char *filename) {
     int id, w, h, ts;
     fscanf(f, "%d %d %d %d", &id, &w, &h, &ts);
 
-    map_t* map = malloc(sizeof(map_t));
+    map_t* map = xmalloc(sizeof(map_t));
     map->id = id;
     map->width = w;
     map->height = h;
     map->tile_size = ts;
-    map->tiles = malloc(sizeof(tile_type) * w * h);
+    map->tiles = xmalloc(sizeof(tile_type) * w * h);
 
     for(size_t y = 0; y < h; y++) {
         for(size_t x = 0; x < w; x++) {
