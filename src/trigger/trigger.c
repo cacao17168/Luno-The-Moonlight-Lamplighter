@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../utils/string.h"
+#include "../platform/logger.h"
 
 static int entity_matches(const trigger_t *t, const entity_t *e) {
     if(!t || !e) return 0;
@@ -26,9 +27,15 @@ void trigger_clear(trigger_system_t *ts) {
 }
 
 trigger_t *trigger_add(trigger_system_t *ts, const char *name, trigger_mode_t m, float x, float y, int w, int h) {
-    if(!ts || !name) return NULL;
+    if(!ts || !name) {
+        LOG_WARN(LOG_CAT_TRIGGER, "Got NULL on enter trigger_add()");
+        return NULL;
+    }
 
-    if(ts->count >= MAX_TRIGGERS) return NULL;
+    if(ts->count >= MAX_TRIGGERS) {
+        LOG_WARN(LOG_CAT_TRIGGER, "No space available for new triggers");
+        return NULL;
+    }
 
     trigger_t *t = &ts->triggers[ts->count++];
     memset(t, 0, sizeof(*t));
@@ -57,7 +64,10 @@ void trigger_remove(trigger_system_t *ts, trigger_t *t) {
     free((void *)t->name);
 
     ptrdiff_t idx = t - ts->triggers;
-    if(idx < 0 || (size_t)idx >= ts->count) return;
+    if(idx < 0 || (size_t)idx >= ts->count) {
+        LOG_WARN(LOG_CAT_TRIGGER, "Trigger for removing not found");
+        return;
+    }
 
     for(size_t i = (size_t)idx; i < ts->count - 1; i++) {
         ts->triggers[i] = ts->triggers[i + 1];
@@ -72,6 +82,7 @@ trigger_t *trigger_find(trigger_system_t *ts, const char *name) {
         if(strcmp(ts->triggers[i].name, name) == 0)
             return &ts->triggers[i];
     }
+    LOG_DEBUG(LOG_CAT_TRIGGER, "Trigger not found: %s", name);
     return NULL;
 }
 
