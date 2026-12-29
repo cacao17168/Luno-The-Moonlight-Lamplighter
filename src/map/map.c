@@ -1,14 +1,20 @@
 #include "map.h"
+#include <errno.h>
 #include <stdlib.h>
 #include "../utils/memory.h"
+#include "../platform/logger.h"
 #include <stdio.h>
 #include <math.h>
+#include <string.h>
 
 map_t* map_load(const char *filename) {
     if(!filename) return NULL;
 
     FILE* f = fopen(filename, "r");
-    if(!f) return NULL;
+    if(!f) {
+        LOG_ERR(LOG_CAT_MAP, "An error occured during map[%s] loading: %s", filename, strerror(errno));
+        return NULL;
+    }
 
     int id, w, h, ts;
     fscanf(f, "%d %d %d %d", &id, &w, &h, &ts);
@@ -40,7 +46,10 @@ void map_free(map_t *map) {
 }
 
 int map_is_solid(map_t *map, int world_x, int world_y) {
-    if(!map) return -1;
+    if(!map) {
+        LOG_ERR(LOG_CAT_MAP, "Expected map but got NULL");
+        return -1;
+    }
 
     int grid_x = (int)floorf((float)world_x / map->tile_size);
     int grid_y = (int)floorf((float)world_y / map->tile_size);
