@@ -36,5 +36,6 @@ int main(void) {
     }
 
     app_destroy(app);
+    log_shutdown();
     return 0;
 }
