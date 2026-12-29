@@ -22,3 +22,14 @@ void *xrealloc_impl(void *ptr, size_t size, const char *file, int line) {
     }
     return new_ptr;
 }
+
+void *xcalloc_impl(size_t count, size_t size, const char *file, int line) {
+    size_t ccount = count ? count : 1;
+    size_t ssize = size ? size : 1;
+    void *ptr = calloc(ccount, ssize);
+    if(!ptr) {
+        fprintf(stderr, "fatal: %s:%d: xcalloc(%zu, %zu) failed: %s", file, line, count, size, strerror(errno));
+        exit(EXIT_FAILURE);
+    }
+    return ptr;
+}
