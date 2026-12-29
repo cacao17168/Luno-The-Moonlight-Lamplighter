@@ -7,6 +7,7 @@
 
 int main(void) {
     log_init(LOG_LEVEL_DEBUG);
+    LOG_INFO(LOG_CAT_CORE, "Starting luno...");
 
     app_t *app;
     app = app_create("Luno", 1280, 720, 640, 360);
@@ -35,6 +36,7 @@ int main(void) {
         render_end();
     }
 
+    LOG_INFO(LOG_CAT_CORE, "Shutdown");
     app_destroy(app);
     log_shutdown();
     return 0;
