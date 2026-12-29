@@ -16,6 +16,7 @@
 
 #include "logger.h"
 #include "../utils/memory.h"
+#include "../utils/string.h"
 
 #define YYJSON_DISABLE_WRITER            1
 #define YYJSON_DISABLE_MUTABLE           1
@@ -231,7 +232,7 @@ texture_t* platform_load_texture(renderer_t *r, const char *path) {
         return NULL;
     }
 
-    t->path = strdup(path);
+    t->path = xstrdup(path);
     t->surf = NULL;
     t->texture = tex;
     LOG_INFO(LOG_CAT_PLATFORM, "Successfully loaded texture: %s", path);
