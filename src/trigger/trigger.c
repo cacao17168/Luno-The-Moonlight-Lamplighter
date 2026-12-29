@@ -1,6 +1,7 @@
 #include "trigger.h"
 #include <stdlib.h>
 #include <string.h>
+#include "../utils/string.h"
 
 static int entity_matches(const trigger_t *t, const entity_t *e) {
     if(!t || !e) return 0;
@@ -32,7 +33,7 @@ trigger_t *trigger_add(trigger_system_t *ts, const char *name, trigger_mode_t m,
     trigger_t *t = &ts->triggers[ts->count++];
     memset(t, 0, sizeof(*t));
 
-    t->name = strdup(name);
+    t->name = xstrdup(name);
     t->active = 1;
     t->x = x;
     t->y = y;
