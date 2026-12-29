@@ -1,3 +1,4 @@
+#include "src/platform/logger.h"
 #include "src/platform/platform.h"
 #include "src/assets/assets.h"
 #include "src/input/input.h"
@@ -5,6 +6,8 @@
 #include "src/render/render.h"
 
 int main(void) {
+    log_init(LOG_LEVEL_DEBUG);
+
     app_t *app;
     app = app_create("Luno", 1280, 720, 640, 360);
 
@@ -32,6 +35,6 @@ int main(void) {
         render_end();
     }
 
-    app_shutdown(app);
+    app_destroy(app);
     return 0;
 }
