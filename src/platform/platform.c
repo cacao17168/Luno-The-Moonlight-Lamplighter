@@ -1,5 +1,6 @@
 #include "platform.h"
 #include <SDL2/SDL.h>
+#include <SDL2/SDL_error.h>
 #include <SDL2/SDL_events.h>
 #include <SDL2/SDL_keyboard.h>
 #include <SDL2/SDL_mouse.h>
@@ -11,6 +12,9 @@
 #include <SDL2/SDL_video.h>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_ttf.h>
+#include <stdlib.h>
+
+#include "logger.h"
 
 #define YYJSON_DISABLE_WRITER            1
 #define YYJSON_DISABLE_MUTABLE           1
@@ -67,23 +71,38 @@ typedef struct texture_s {
 } texture_t;
 
 app_t *app_create(const char *title, int w, int h, int log_w, int log_h) {
-    if(!title) return NULL;
+    if(!title) {
+        LOG_ERR(LOG_CAT_CORE, "Got title NULL pointer");
+        exit(EXIT_FAILURE);
+    };
 
     app_t *a = calloc(1, sizeof(app_t));
-    if(!a) return NULL;
+    if(!a) {
+        LOG_FATAL(LOG_CAT_CORE, "Failed to allocate app memory");
+        abort();
+    };
     if(app_init(a, title, w, h, log_w, log_h) != 0) {
-        free(a);
-        return NULL;
+        exit(EXIT_FAILURE);
     }
+    LOG_INFO(LOG_CAT_CORE, "App created: %s, %dx%d", title, w, h);
     return a;
 }
 
 int app_init(app_t *app, const char *title, int w, int h, int log_w, int log_h) {
     if(!app || !title) return 1;
 
-    if(SDL_Init(SDL_INIT_VIDEO) < 0) return 2;
-    if(IMG_Init(IMG_INIT_PNG) <= 0) return 3;
-    if(TTF_Init() < 0) return 4;
+    if(SDL_Init(SDL_INIT_VIDEO) < 0) {
+        LOG_FATAL(LOG_CAT_CORE, "Failed to initialize SDL: %s", SDL_GetError());
+        abort();
+    }
+    if(IMG_Init(IMG_INIT_PNG) <= 0) {
+        LOG_FATAL(LOG_CAT_CORE, "Failed to initialize SDL Image: %s", IMG_GetError());
+        abort();
+    }
+    if(TTF_Init() < 0) {
+        LOG_FATAL(LOG_CAT_CORE, "Failed to initialize SDL TTF: %s", TTF_GetError());
+        abort();
+    }
 
     app->running = 1;
 
@@ -91,23 +110,35 @@ int app_init(app_t *app, const char *title, int w, int h, int log_w, int log_h) 
     app->window.width = w;
     app->window.title = title;
     app->window.sdl_wnd = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, w, h, SDL_WINDOW_SHOWN);
+    if(app->window.sdl_wnd == NULL) {
+        LOG_FATAL(LOG_CAT_CORE, "Failed to create window: %s", SDL_GetError());
+        abort();
+    }
 
     app->renderer.window_link = app->window.sdl_wnd;
     app->renderer.logic_w = log_w;
     app->renderer.logic_h = log_h;
     app->renderer.sdl = SDL_CreateRenderer(app->renderer.window_link, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    if(app->renderer.sdl == NULL) {
+        LOG_FATAL(LOG_CAT_CORE, "Failed to initialize SDL renderer: %s", SDL_GetError());
+        abort();
+    }
 
     app->time.prev_ticks = SDL_GetPerformanceCounter();
     app->time.cur_ticks = app->time.prev_ticks;
     app->time.freq = SDL_GetPerformanceFrequency();
 
-    SDL_RenderSetLogicalSize(app->renderer.sdl, log_w, log_h);
+    if(SDL_RenderSetLogicalSize(app->renderer.sdl, log_w, log_h) < 0) {
+        LOG_FATAL(LOG_CAT_CORE, "Failed to set logical width - %d, height - %d: %s", log_w, log_h, SDL_GetError());
+        abort();
+    }
     return 0;
 }
 
 int app_shutdown(app_t *app) {
     if(!app) return 1;
 
+    LOG_INFO(LOG_CAT_CORE, "Shutdown the app: %s", app->window.title);
     SDL_DestroyRenderer(app->renderer.sdl);
     SDL_DestroyWindow(app->window.sdl_wnd);
     SDL_Quit();
@@ -174,27 +205,46 @@ int platform_renderer_end(renderer_t *r) {
 }
 
 texture_t* platform_load_texture(renderer_t *r, const char *path) {
-    if(!r || !path) return NULL;
+    if(!r || !path) {
+        LOG_ERR(LOG_CAT_PLATFORM, "Got NULL on enter platform_load_texture()");
+        return NULL;
+    }
+
     SDL_Surface *surf = IMG_Load(path);
-    if(!surf) return NULL;
+    if(!surf) {
+        LOG_ERR(LOG_CAT_PLATFORM, "Got NULL while loading image[%s]: %s", path, SDL_GetError());
+        return NULL;
+    }
+
     SDL_Texture *tex = SDL_CreateTextureFromSurface(r->sdl, surf);
     SDL_FreeSurface(surf);
-    if(!tex) return NULL;
+    if(!tex) {
+        LOG_ERR(LOG_CAT_PLATFORM, "Got NULL while processing surfing to texture %s", SDL_GetError());
+        return NULL;
+    }
+
     texture_t *t = malloc(sizeof(texture_t));
     if(!t) {
         SDL_DestroyTexture(tex);
+        LOG_ERR(LOG_CAT_PLATFORM, "Got OOM while allocating texture mem");
         return NULL;
     }
+
     t->path = strdup(path);
     t->surf = NULL;
     t->texture = tex;
+    LOG_INFO(LOG_CAT_PLATFORM, "Successfully loaded texture: %s", path);
     return t;
 }
 
 void platform_free_texture(texture_t *t) {
-    if(!t) return;
+    if(!t) {
+        LOG_ERR(LOG_CAT_PLATFORM, "Got NULL on enter platform_free_texture()");
+        return;
+    };
     if(t->texture) SDL_DestroyTexture(t->texture);
-    free(t->path);
+    LOG_INFO(LOG_CAT_PLATFORM, "Successfully freed up texture: %s", t->path);
+    //free(t->path);
     free(t);
 }
 
@@ -209,18 +259,31 @@ int platform_draw_texture(renderer_t *r, texture_t *t, rect_t *src, rect_t *dst)
 }
 
 font_t *platform_load_ttf(char *filename) {
-    if(!filename) return NULL;
+    if(!filename) {
+        LOG_ERR(LOG_CAT_PLATFORM, "Got NULL on enter platform_load_ttf()");
+        return NULL;
+    }
+
     TTF_Font* ttf_font = TTF_OpenFont(filename, 8);
-    if(!ttf_font) return NULL;
+    if(!ttf_font) {
+        LOG_ERR(LOG_CAT_PLATFORM, "Got NULL while opening ttf[%s]: %s", filename, SDL_GetError());
+        return NULL;
+    }
+
     font_t *font = malloc(sizeof(font_t));
     font->font = ttf_font;
     font->ttf_file = filename;
+    LOG_INFO(LOG_CAT_PLATFORM, "Successfully loaded font: %s", filename);
     return font;
 }
 
 void platform_free_ttf(font_t *f) {
-    if(!f) return;
+    if(!f) {
+        LOG_ERR(LOG_CAT_PLATFORM, "Got NULL on enter platform_free_ttf()");
+        return;
+    }
     TTF_CloseFont(f->font);
+    LOG_INFO(LOG_CAT_PLATFORM, "Successfully freed up font: %s", f->ttf_file);
     free(f);
     f = NULL;
 }
