@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../platform/platform.h"
+#include "../platform/logger.h"
 #include "../utils/string.h"
 #include "../utils/memory.h"
 
@@ -63,6 +64,7 @@ void assets_shutdown(void) {
     }
     free(assets_table.buckets);
     assets_table.buckets = NULL;
+    LOG_INFO(LOG_CAT_ASSETS, "Shutdown successful. Unloaded textures: %d", assets_table.count);
     assets_table.size = 0;
     assets_table.count = 0;
 }
@@ -106,6 +108,7 @@ texture_t* assets_get_texture(renderer_t *r, const char *path) {
         current = current->next;
     }
 
+    LOG_DEBUG(LOG_CAT_ASSETS, "Texture not found: %s", path);
     return NULL;
 }
 
@@ -147,6 +150,7 @@ int assets_unload_texture(const char *path) {
         prev = cur;
         cur = cur->next;
     }
+    LOG_INFO(LOG_CAT_ASSETS, "Texture not found while unloading: %s", path);
     return 2;
 }
 
@@ -154,6 +158,11 @@ void assets_put_font(font_t* f) {
     if(!f) return;
 
     const char* f_path = platform_get_ttf_path(f);
+    if(!f_path) {
+        LOG_ERR(LOG_CAT_ASSETS, "Expected font path but got NULL");
+        return;
+    }
+
     unsigned long hash = hash_djb2(f_path);
     size_t idx = hash % assets_table.size;
 
