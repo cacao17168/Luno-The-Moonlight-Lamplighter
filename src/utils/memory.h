@@ -13,6 +13,6 @@ void *xcalloc_impl(size_t count, size_t size, const char *file, int line);
 
 #define xrealloc(size) xrealloc_impl((size), __FILE__, __LINE__)
 
-#define xcalloc(size) xcalloc_impl((size), __FILE__, __LINE__)
+#define xcalloc(count, size) xcalloc_impl((count), (size), __FILE__, __LINE__)
 
 #endif
