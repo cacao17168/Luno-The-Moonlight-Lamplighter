@@ -13,12 +13,15 @@ typedef enum {
 typedef enum {
     LOG_CAT_ASSETS,
     LOG_CAT_PHYSICS,
+    LOG_CAT_ENTITY,
     LOG_CAT_INPUT,
     LOG_CAT_ANIM,
     LOG_CAT_MAP,
     LOG_CAT_PLATFORM,
+    LOG_CAT_CORE,
     LOG_CAT_RENDER,
-    LOG_CAT_TRIGGER
+    LOG_CAT_TRIGGER,
+    LOG_CAT_CONFIG
 } log_category_t;
 
 void log_init(log_level_t min);

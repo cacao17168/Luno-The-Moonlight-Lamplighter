@@ -12,7 +12,7 @@
 #define COLOR_MAGENTA "\033[35m"
 
 static const char *cat_names[] = {
-    "ASSETS", "PHYSICS", "INPUT", "ANIM", "MAP", "PLATFORM", "RENDER", "TRIGGER"
+    "ASSETS", "PHYSICS", "ENTITY", "INPUT", "ANIM", "MAP", "PLATFORM", "CORE", "RENDER", "TRIGGER", "CONFIG"
 };
 
 static SDL_LogPriority to_sdl_priority(log_level_t level) {
