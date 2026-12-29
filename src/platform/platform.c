@@ -15,6 +15,7 @@
 #include <stdlib.h>
 
 #include "logger.h"
+#include "../utils/memory.h"
 
 #define YYJSON_DISABLE_WRITER            1
 #define YYJSON_DISABLE_MUTABLE           1
@@ -223,7 +224,7 @@ texture_t* platform_load_texture(renderer_t *r, const char *path) {
         return NULL;
     }
 
-    texture_t *t = malloc(sizeof(texture_t));
+    texture_t *t = xmalloc(sizeof(texture_t));
     if(!t) {
         SDL_DestroyTexture(tex);
         LOG_ERR(LOG_CAT_PLATFORM, "Got OOM while allocating texture mem");
@@ -270,7 +271,7 @@ font_t *platform_load_ttf(char *filename) {
         return NULL;
     }
 
-    font_t *font = malloc(sizeof(font_t));
+    font_t *font = xmalloc(sizeof(font_t));
     font->font = ttf_font;
     font->ttf_file = filename;
     LOG_INFO(LOG_CAT_PLATFORM, "Successfully loaded font: %s", filename);
@@ -295,7 +296,7 @@ texture_t *platform_render_blended(renderer_t *r, font_t *f, const char *text, c
     SDL_Texture *t = SDL_CreateTextureFromSurface(r->sdl, s);
     SDL_FreeSurface(s);
     if(!t) return NULL;
-    texture_t *out = malloc(sizeof(texture_t));
+    texture_t *out = xmalloc(sizeof(texture_t));
     if(!out) return NULL;
     out->texture = t;
     out->surf = NULL;
