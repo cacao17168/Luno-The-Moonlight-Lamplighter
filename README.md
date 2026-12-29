@@ -16,8 +16,10 @@ Using your package manager install:
 git clone https://github.com/cacao17168/Luno-The-Moonlight-Lamplighter.git
 ```
 
-### Build using Make
+### Build using CMake
 
 ```sh
-make
+cmake -S . -B build
+cmake --build build
+./build/luno
 ```
