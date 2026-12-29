@@ -1,10 +1,15 @@
 #include "render.h"
 #include "../platform/platform.h"
+#include "../platform/logger.h"
+#include <stdint.h>
 
 static renderer_t *local_r;
 
 int render_init(renderer_t *r) {
-    if(!r) return 1;
+    if(!r) {
+        LOG_ERR(LOG_CAT_RENDER, "Render initialization failed, got NULL renderer");
+        return 1;
+    }
     local_r = r;
     return 0;
 }
@@ -35,7 +40,15 @@ int render_map(const map_t *m, const char *bg, const camera_t *cam) {
         cam->height
     };
     texture_t *t = assets_get_texture(local_r, bg);
-    if(!t) return 2;
+    if(!t) {
+        static uint64_t last_err_time = 0;
+        uint64_t now = platform_get_ticks_ms(); // this is workaround, will fix one day
+        if(now - last_err_time >= 3000) {
+            LOG_ERR(LOG_CAT_RENDER, "Background texture not found: %s", bg);
+            last_err_time = now;
+        }
+        return 2;
+    }
 
     platform_draw_texture(local_r, t, &src, &dst);
 
