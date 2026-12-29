@@ -13,3 +13,12 @@ void *xmalloc_impl(size_t size, const char *file, int line) {
     }
     return ptr;
 }
+
+void *xrealloc_impl(void *ptr, size_t size, const char *file, int line) {
+    void *new_ptr = realloc(ptr, size ? size : 1);
+    if(!new_ptr) {
+        fprintf(stderr, "fatal: %s:%d: xrealloc(%zu) failed: %s", file, line, size, strerror(errno));
+        exit(EXIT_FAILURE);
+    }
+    return new_ptr;
+}
