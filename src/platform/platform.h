@@ -45,6 +45,7 @@ int app_running(app_t *a);
 
 game_time_t *app_game_time(app_t *a);
 float time_tick(game_time_t *time);
+uint64_t platform_get_ticks_ms();
 
 int platform_renderer_begin(renderer_t *r);
 int platform_renderer_end(renderer_t *r);

@@ -188,6 +188,10 @@ float time_tick(game_time_t *time) {
     return (float)(time->cur_ticks - time->prev_ticks) / time->freq;
 }
 
+uint64_t platform_get_ticks_ms() {
+    return SDL_GetTicks64();
+}
+
 game_time_t *app_game_time(app_t *a) {
     return a ? &a->time : NULL;
 }
