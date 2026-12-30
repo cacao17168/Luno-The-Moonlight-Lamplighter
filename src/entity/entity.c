@@ -1,6 +1,7 @@
 #include "entity.h"
 #include <string.h>
 #include <math.h>
+#include "../platform/logger.h"
 
 #define PLAYER_ACCEL 1800.0f
 #define PLAYER_MAX_SPEED 230.0f
@@ -198,6 +199,7 @@ static void player_on_touch(entity_t *self, entity_t *other, world_t *w) {
         self->health = 0;
         self->alive = 0;
     }
+    LOG_DEBUG(LOG_CAT_ENTITY, "Player_on_touch: alive - %d, touch_cooldown - %f, health - %d, got damage - %d", self->alive, self->touch_cooldown, self->health, other->damage);
 }
 
 static void enemy_update(entity_t *self, world_t *w, float dt) {
@@ -269,6 +271,7 @@ static void enemy_on_touch(entity_t *self, entity_t *other, world_t *w) {
         self->health = 0;
         self->alive = 0;
     }
+    LOG_DEBUG(LOG_CAT_ENTITY, "Enemy_on_touch: alive - %d, touch_cooldown - %f, health - %d, got damage - %d", self->alive, self->touch_cooldown, self->health, other->damage);
 }
 
 static void projectile_update(entity_t *self, world_t *w, float dt) {
@@ -319,6 +322,7 @@ void world_init(world_t *w) {
     w->count = 0;
     w->input = NULL;
     w->map = NULL; //need to be initialized in main.c now, fix in future
+    LOG_INFO(LOG_CAT_PHYSICS, "World initialized successfully");
 }
 
 entity_t *world_player(world_t *w) {
@@ -331,8 +335,14 @@ entity_t *world_player(world_t *w) {
 }
 
 entity_t *spawn_player(world_t *w, float x, float y) {
-    if(!w) return NULL;
-    if(w->count >= MAX_ENTITIES) return NULL;
+    if(!w) {
+        LOG_ERR(LOG_CAT_ENTITY, "Can't spawn player, got NULL world");
+        return NULL;
+    }
+    if(w->count >= MAX_ENTITIES) {
+        LOG_WARN(LOG_CAT_ENTITY, "Max entity count was reached");
+        return NULL;
+    }
 
     entity_t *e = &w->entities[w->count++];
     memset(e, 0, sizeof(*e));
@@ -355,8 +365,14 @@ entity_t *spawn_player(world_t *w, float x, float y) {
 }
 
 entity_t *spawn_enemy(world_t *w, float x, float y, int width, int height) {
-    if(!w) return NULL;
-    if(w->count >= MAX_ENTITIES) return NULL;
+    if(!w) {
+        LOG_ERR(LOG_CAT_ENTITY, "Can't spawn enemy, got NULL world");
+        return NULL;
+    }
+    if(w->count >= MAX_ENTITIES) {
+        LOG_WARN(LOG_CAT_ENTITY, "Max entity count was reached");
+        return NULL;
+    }
 
     entity_t *e = &w->entities[w->count++];
     memset(e, 0, sizeof(*e));
@@ -380,8 +396,14 @@ entity_t *spawn_enemy(world_t *w, float x, float y, int width, int height) {
 }
 
 entity_t *spawn_projectile(world_t *w, float x, float y, float vx, float vy, int team, int damage) {
-    if(!w) return NULL;
-    if(w->count >= MAX_ENTITIES) return NULL;
+    if(!w) {
+        LOG_ERR(LOG_CAT_ENTITY, "Can't spawn projectile, got NULL world");
+        return NULL;
+    }
+    if(w->count >= MAX_ENTITIES) {
+        LOG_WARN(LOG_CAT_ENTITY, "Max entity count was reached");
+        return NULL;
+    }
 
     entity_t *e = &w->entities[w->count++];
     memset(e, 0, sizeof(*e));
