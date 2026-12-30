@@ -41,7 +41,7 @@ typedef struct color_s {
 
 typedef struct font_s {
     TTF_Font* font;
-    const char *ttf_file;
+    char *ttf_file;
 } font_t;
 
 typedef struct game_time_s {
@@ -60,7 +60,7 @@ typedef struct app_s {
 } app_t;
 
 typedef struct texture_s {
-    const char *path;
+    char *path;
     SDL_Surface *surf;
     SDL_Texture *texture;
 } texture_t;
@@ -243,7 +243,7 @@ void platform_free_texture(texture_t *t) {
     };
     if(t->texture) SDL_DestroyTexture(t->texture);
     LOG_INFO(LOG_CAT_PLATFORM, "Successfully freed up texture: %s", t->path);
-    //free(t->path);
+    free(t->path);
     free(t);
 }
 
@@ -271,7 +271,7 @@ font_t *platform_load_ttf(char *filename) {
 
     font_t *font = xmalloc(sizeof(font_t));
     font->font = ttf_font;
-    font->ttf_file = filename;
+    font->ttf_file = xstrdup(filename);
     LOG_INFO(LOG_CAT_PLATFORM, "Successfully loaded font: %s", filename);
     return font;
 }
@@ -283,6 +283,7 @@ void platform_free_ttf(font_t *f) {
     }
     TTF_CloseFont(f->font);
     LOG_INFO(LOG_CAT_PLATFORM, "Successfully freed up font: %s", f->ttf_file);
+    free(f->ttf_file);
     free(f);
     f = NULL;
 }
